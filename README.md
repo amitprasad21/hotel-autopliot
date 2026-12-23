@@ -17,6 +17,11 @@ answers guest messages in any language, and reacts to unexpected notices.
 - **AI limits**: several models tried in turn, booking comments batched, answers cached on disk.
 - **Human in the loop**: `overrides.json` (see example) changes blocked rooms, cleaners or repair availability mid-run.
 
+## Dashboard
+Open `web/index.html` in a browser to replay the final run (99 / 100): rooms, notice, messages, cleaning and repairs.
+It plays back the saved log and does not control the hotel. It was added after the final run.
+To replay another run: `node web/build-replay.mjs logs/raw-<time>.jsonl logs/<run>.log`
+
 ## Business problem
 Front-desk staff spend the day juggling rooms, housekeeping and messages; mistakes mean guests waiting,
 dirty rooms and missed safety issues. This handles the routine work and flags what needs a manager.
