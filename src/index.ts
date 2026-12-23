@@ -195,7 +195,9 @@ async function evacuate(p: Plan, taken: Set<number>) {
     const n = await needsOf(b);
     const free = rooms.filter((x) => !x.occupied_by && x.clean && !taken.has(x.room) && !blockFor(x.room, p.blocks));
     const options = free.filter((x) => fits(x, b, n)).concat(free.filter((x) => fits(x, b, n, false)));
-    options.sort((x, y) => Number(fits(y, b, n)) - Number(fits(x, b, n)) || RANK[x.type] - RANK[y.type]);
+    // Same scoring idea as arrivals: smallest room that fits, and keep floor 1 for step-free guests.
+    const cost = (x: Room) => (fits(x, b, n) ? 0 : 100) + (RANK[x.type] - RANK[b.room_type]) * 5 + (!b.step_free && !n.stepFree && x.floor === 1 ? 8 : 0);
+    options.sort((x, y) => cost(x) - cost(y));
     const to = options[0];
     if (to && (await act(`move ${b.booking_id} ${r.room} -> ${to.room} (notice)`, '/assign', { booking_id: b.booking_id, room: to.room }))) {
       taken.add(to.room); b.room = to.room; dirtySince.set(r.room, now); r.occupied_by = null; r.clean = false;
